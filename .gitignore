@@ -161,3 +161,47 @@ cython_debug/
 
 .ruff_cache/
 *.zip
+
+# ============================================================================
+# CS336 项目专用规则
+# ============================================================================
+
+# ---- 数据集（体积达十几 GB，绝对不能进版本库）----
+# 用 data/* 而不是 data/，这样 git 仍会进入该目录，
+# 你可以保留 data/README.md（下载说明）或 data/.gitkeep（空目录占位）
+data/*
+!data/README.md
+!data/.gitkeep
+
+# 其它常见的语料存放位置
+datasets/
+corpus/
+corpora/
+
+# ---- 运行产物：BPE 词表/合并表、训练结果、profile 输出 ----
+results/
+outputs/
+output/
+runs/
+wandb/
+
+# 如果你希望把训练指标留档在仓库里，取消下面一行的注释即可
+# !results/tinystories/summary.txt
+
+# ---- 模型检查点 ----
+checkpoints/
+ckpt/
+*.ckpt
+*.safetensors
+
+# ---- 测试 / 打包产物 ----
+test_results.xml
+cs336-spring2025-assignment-1-submission.zip
+
+# ---- 杂项 ----
+*.prof
+*.pid
+*.egg
+.DS_Store
+Thumbs.db
+desktop.ini
