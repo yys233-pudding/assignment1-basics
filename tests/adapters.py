@@ -10,7 +10,7 @@ import torch
 from jaxtyping import Bool, Float, Int
 from torch import Tensor
 
-from cs336_basics import Linear, positionwise_feedforward, rmsnorm
+from cs336_basics import Linear, positionwise_feedforward, rmsnorm, rope, softmax
 from cs336_basics import embedding
 from cs336_basics.embedding import Embedding
 
@@ -184,7 +184,8 @@ def run_rope(
     Returns:
         Float[Tensor, " ... sequence_length d_k"]: Tensor with RoPEd input.
     """
-    raise NotImplementedError
+    rope_layer = rope.RoPE(theta, d_k, max_seq_len)
+    return rope_layer(in_query_or_key, token_positions)
 
 
 def run_transformer_block(
@@ -402,7 +403,8 @@ def run_softmax(in_features: Float[Tensor, " ..."], dim: int) -> Float[Tensor, "
         Float[Tensor, "..."]: Tensor of with the same shape as `in_features` with the output of
         softmax normalizing the specified `dim`.
     """
-    raise NotImplementedError
+    softmax_layer=softmax.Softmax(in_features, dim)
+    return softmax_layer()
 
 
 def run_cross_entropy(
