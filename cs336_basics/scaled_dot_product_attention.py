@@ -1,12 +1,4 @@
-import torch.nn as nn
-import torch.nn.functional as F
+import torch
 
-
-
-class Scale_dot_product_attention(nn.Module):
-    def __init__(self) -> None:
-        super().__init__()
-        
-    def forward(self, x):
-       
-        return F.relu(self.conv2(x))
+def scale_dot_product_attention(q: torch.Tensor, k: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+    return torch.softmax.softmax(torch.matmul(q, k.transpose(-2, -1)) / torch.sqrt(torch.tensor(k.size(-1), dtype=torch.float32)), dim=-1) @ v
