@@ -13,5 +13,5 @@ def scaled_dot_product_attention(
     scores = torch.matmul(q, k.transpose(-2, -1)) / math.sqrt(k.size(-1))
     if mask is not None:
         scores = scores.masked_fill(~mask, float("-inf"))
-    attn = softmax(scores, dim=-1)
+    attn = softmax(scores, d=-1)
     return torch.matmul(attn, v)
