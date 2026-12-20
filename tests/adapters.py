@@ -5,8 +5,8 @@ from collections.abc import Iterable
 from typing import IO, Any, BinaryIO
 
 import numpy.typing as npt
+from cs336_basics.multihead_self_attention import Multihead_self_attention
 from cs336_basics.scaled_dot_product_attention import scaled_dot_product_attention
-from tests.conftest import d_model
 import torch
 from jaxtyping import Bool, Float, Int
 from torch import Tensor
@@ -89,29 +89,12 @@ def run_multihead_self_attention(
     o_proj_weight: Float[Tensor, " d_model d_model"],
     in_features: Float[Tensor, " ... sequence_length d_model"],
 ) -> Float[Tensor, " ... sequence_length d_model"]:
-    """
-    Given the key, query, and value projection weights of a naive unbatched
-    implementation of multi-head attention, return the output of an optimized batched
-    implementation. This implementation should handle the key, query, and value projections
-    for all heads in a single matrix multiply.
-    This function should not use RoPE.
-    See section 3.2.2 of Vaswani et al., 2017.
-
-    Args:
-        d_model (int): Dimensionality of the feedforward input and output.
-        num_heads (int): Number of heads to use in multi-headed attention.
-        max_seq_len (int): Maximum sequence length to pre-cache if your implementation does that.
-        q_proj_weight (Float[Tensor, "d_model d_model"]): Weights for the Q projection
-        k_proj_weight (Float[Tensor, "d_model d_model"]): Weights for the K projection
-        v_proj_weight (Float[Tensor, "d_model d_model"]): Weights for the V projection
-        o_proj_weight (Float[Tensor, "d_model d_model"]): Weights for the output projection
-        in_features (Float[Tensor, "... sequence_length d_model"]): Tensor to run your implementation on.
-
-    Returns:
-        Float[Tensor, " ... sequence_length d_model"]: Tensor with the output of running your optimized, batched multi-headed attention
-        implementation with the given QKV projection weights and input features.
-    """
-    raise NotImplementedError
+    mha_layer = Multihead_self_attention(d_model, num_heads)
+    mha_layer.q_proj.weight.data = q_proj_weight
+    mha_layer.k_proj.weight.data = k_proj_weight
+    mha_layer.v_proj.weight.data = v_proj_weight
+    mha_layer.o_proj.weight.data = o_proj_weight
+    return mha_layer(in_features)
 
 
 def run_multihead_self_attention_with_rope(
