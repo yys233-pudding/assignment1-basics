@@ -15,6 +15,7 @@ from cs336_basics import Linear, positionwise_feedforward, rmsnorm, rope, softma
 from cs336_basics import embedding
 from cs336_basics.embedding import Embedding
 from cs336_basics.transformer_block import transformer_block
+from cs336_basics.transformer_lm import transformer_lm
 
 
 def run_linear(
@@ -295,7 +296,9 @@ def run_transformer_lm(
         Float[Tensor, "batch_size sequence_length vocab_size"]: Tensor with the predicted unnormalized
         next-word distribution for each token.
     """
-    raise NotImplementedError
+    transformer_lm_model = transformer_lm(vocab_size, context_length, d_model, num_layers, num_heads, d_ff, max_seq_len=context_length, theta=rope_theta)
+    transformer_lm_model.load_state_dict(weights)
+    return transformer_lm_model(in_indices)
 
 
 def run_rmsnorm(
