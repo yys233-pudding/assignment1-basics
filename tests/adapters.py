@@ -93,7 +93,7 @@ def run_multihead_self_attention(
     mha_layer.q_proj.weight.data = q_proj_weight
     mha_layer.k_proj.weight.data = k_proj_weight
     mha_layer.v_proj.weight.data = v_proj_weight
-    mha_layer.o_proj.weight.data = o_proj_weight
+    mha_layer.output_proj.weight.data = o_proj_weight
     return mha_layer(in_features)
 
 
@@ -113,7 +113,7 @@ def run_multihead_self_attention_with_rope(
     mha_layer.q_proj.weight.data = q_proj_weight
     mha_layer.k_proj.weight.data = k_proj_weight
     mha_layer.v_proj.weight.data = v_proj_weight
-    mha_layer.o_proj.weight.data = o_proj_weight
+    mha_layer.output_proj.weight.data = o_proj_weight
     return mha_layer(in_features, token_positions)
 
 
@@ -210,7 +210,7 @@ def run_transformer_block(
         Float[Tensor, "batch sequence_length d_model"] Tensor with the output of
         running the Transformer block on the input features while using RoPE.
     """
-    raise NotImplementedError
+    
 
 
 def run_transformer_lm(
@@ -302,7 +302,7 @@ def run_rmsnorm(
     in_features: Float[Tensor, " ... d_model"],
 ) -> Float[Tensor, " ... d_model"]:
     rmsnorm_Layer=rmsnorm.RMSNorm(d_model,eps)
-    rmsnorm_Layer.g.data=weights
+    rmsnorm_Layer.weight.data=weights
     return rmsnorm_Layer(in_features)
 
 def run_silu(in_features: Float[Tensor, " ..."]) -> Float[Tensor, " ..."]:

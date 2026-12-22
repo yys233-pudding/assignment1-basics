@@ -13,7 +13,7 @@ class Multihead_self_attention(nn.Module):
         self.q_proj = Linear(d_model,d_model)
         self.k_proj = Linear(d_model,d_model)
         self.v_proj = Linear(d_model,d_model)
-        self.o_proj = Linear(d_model,d_model)
+        self.output_proj = Linear(d_model,d_model)
         self.num_heads=num_heads
         self.dimension=d_model
         self.d_head=d_head
@@ -48,5 +48,5 @@ class Multihead_self_attention(nn.Module):
         # 将多头注意力的输出重新组合成一个张量
         attention_scores=torch.reshape(torch.transpose(attention_scores,1,2),(attention_scores.shape[0],attention_scores.shape[2],self.dimension))
         # 通过输出投影层
-        output=self.o_proj(attention_scores)
+        output=self.output_proj(attention_scores)
         return output

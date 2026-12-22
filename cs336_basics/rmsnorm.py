@@ -10,8 +10,8 @@ class RMSNorm(nn.Module):
         self.eps = eps
         self.device = device
         self.dtype = dtype
-        self.g = nn.Parameter(torch.empty(d_model, device=device, dtype=dtype))
-        nn.init.ones_(self.g)
+        self.weight = nn.Parameter(torch.empty(d_model, device=device, dtype=dtype))
+        nn.init.ones_(self.weight)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         # Compute the RMS of the input tensor
@@ -21,5 +21,5 @@ class RMSNorm(nn.Module):
         # Normalize the input tensor
         x = x / rms 
         # Scale the normalized tensor
-        x = x * self.g
+        x = x * self.weight
         return x.to(dtype)  # Convert back to the original dtype
