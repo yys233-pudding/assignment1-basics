@@ -398,7 +398,8 @@ def get_adamw_cls() -> Any:
     """
     Returns a torch.optim.Optimizer that implements AdamW.
     """
-    raise NotImplementedError
+    from cs336_basics.AdamW import AdamW
+    return AdamW #返回 AdamW 类
 
 
 def run_get_lr_cosine_schedule(
