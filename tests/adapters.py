@@ -14,6 +14,7 @@ from torch import Tensor
 from cs336_basics import Linear, positionwise_feedforward, rmsnorm, rope, softmax
 from cs336_basics import embedding
 from cs336_basics.embedding import Embedding
+from cs336_basics.transformer_block import transformer_block
 
 
 def run_linear(
@@ -210,7 +211,9 @@ def run_transformer_block(
         Float[Tensor, "batch sequence_length d_model"] Tensor with the output of
         running the Transformer block on the input features while using RoPE.
     """
-    
+    transformer_block_model = transformer_block(d_model, num_heads, d_ff, max_seq_len, theta)
+    transformer_block_model.load_state_dict(weights)
+    return transformer_block_model(in_features, token_positions=torch.arange(in_features.shape[1], device=in_features.device).unsqueeze(0).expand(in_features.shape[0], -1))
 
 
 def run_transformer_lm(
