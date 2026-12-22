@@ -3,7 +3,7 @@ from typing import Optional
 import torch
 import math
 #训练多少轮终止，是由训练循环（Training Loop）控制的，优化器只负责更新参数。
-class SGD(torch.optim.Optimizer):
+class AdamW(torch.optim.Optimizer):
     def __init__(self, params, lr=1e-3):
         if lr < 0:
             raise ValueError(f"Invalid learning rate: {lr}")
