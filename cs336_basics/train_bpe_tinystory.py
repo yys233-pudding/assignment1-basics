@@ -13,7 +13,8 @@ from cs336_basics.train_bpe import train_bpe
 
 # This script is intended to live inside cs336_basics/.
 ROOT = Path(__file__).resolve().parent.parent
-INPUT_PATH = ROOT / "data" / "TinyStoriesV2-GPT4-train.txt"
+INPUT_PATH = ROOT / "data" / "train.txt"
+VALID_PATH = ROOT / "data" / "valid.txt"
 OUTPUT_DIR = ROOT / "results" / "tinystories"
 VOCAB_SIZE = 10_000
 
