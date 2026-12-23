@@ -1,5 +1,6 @@
 
 import torch
+import wandb
 
 from cs336_basics.checkpointing import load_checkpoint, save_checkpoint
 from cs336_basics.cross_entropy import cross_entropy
@@ -29,7 +30,8 @@ def training_together(model, train_dataset,verify_dataset, optimizer, batch_size
         if (i + 1) % 100 == 0:
             save_checkpoint(model, optimizer, i+1, f"{save_path}")
         if (i + 1) % 10 == 0:
-            print(f"Iteration {i + 1}/{num_iterations}, Loss: {loss.item():.4f}, Learning Rate: {learning_rate_schedule:.6f},gradient clipping: {grad:.4f}")
+            print(f"Iteration {i + 1}/{num_iterations}, Loss: {loss.item():.4f}, Learning Rate: {learning_rate_schedule:.6f},gradient norm: {grad:.4f}")
+            wandb.log({"loss": loss.item(), "learning_rate": learning_rate_schedule, "gradient_norm": grad, "iteration": i + 1})
         with torch.no_grad():
             if (i + 1) % eval_interval == 0:
                 model.eval()
@@ -41,6 +43,7 @@ def training_together(model, train_dataset,verify_dataset, optimizer, batch_size
                     loss = cross_entropy(outputs, labels)
                     total_eval_loss += loss.item()
                 avg_eval_loss = total_eval_loss / eval_iters
+                wandb.log({"evaluation_loss": avg_eval_loss, "iteration": i + 1})
                 print(f"Evaluation Loss after {i + 1} iterations: {avg_eval_loss:.4f}")
                 model.train()
     save_checkpoint(model, optimizer, num_iterations, save_path)

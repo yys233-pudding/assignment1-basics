@@ -1,5 +1,5 @@
 import argparse
-
+import wandb
 import numpy as np
 import torch
 
@@ -7,8 +7,9 @@ from cs336_basics.AdamW import AdamW
 from cs336_basics.training_together import training_together
 from cs336_basics.transformer_lm import transformer_lm
 
-
 def main():
+    project = "cs336_basics_assignment1"  
+    name = "transformer_lm_training"
     argparser = argparse.ArgumentParser()
     argparser.add_argument("--batch_size", type=int, required=False, default=32, help="Batch size for training.")
     argparser.add_argument("--context_length", type=int, required=False, default=256, help="Context length for training.")
@@ -28,28 +29,30 @@ def main():
     argparser.add_argument("--theta", type=float, required=True, help="Theta value for RoPE positional encoding.")
     argparser.add_argument("--save_path", type=str, required=False, default="checkpoint.pt", help="Path to save the model checkpoint.")
     args = argparser.parse_args()
-    lm= transformer_lm(args.vocab_size, args.context_length, args.d_model, args.num_layers, args.num_heads, args.d_ff, args.context_length, args.theta)
-    lm.to(args.device)
-    lm.train()
-    training_dataset= np.memmap("train.bin", dtype=np.uint32, mode="r")
-    verifying_dataset= np.memmap("verify.bin", dtype=np.uint32, mode="r")
-    AdamW_optimizer = AdamW(lm.parameters(), lr=args.max_learning_rate)
-    training_together(
-        model=lm,
-        train_dataset=training_dataset,
-        verify_dataset=verifying_dataset,
-        optimizer=AdamW_optimizer,
-        batch_size=args.batch_size,
-        context_length=args.context_length,
-        num_iterations=args.num_iterations,
-        device=args.device,
-        max_learning_rate=args.max_learning_rate,
-        min_learning_rate=args.min_learning_rate,
-        warmup_iters=args.warmup_iters,
-        cosine_cycle_iters=args.cosine_cycle_iters,
-        eval_interval=args.eval_interval,
-        eval_iters=args.eval_iters,
-        save_path=args.save_path
-    )
+    params_dict = vars(args)
+    with wandb.init(project=project, name=name, config=params_dict):
+        lm= transformer_lm(args.vocab_size, args.context_length, args.d_model, args.num_layers, args.num_heads, args.d_ff, args.context_length, args.theta)
+        lm.to(args.device)
+        lm.train()
+        training_dataset= np.memmap("train.bin", dtype=np.uint32, mode="r")
+        verifying_dataset= np.memmap("verify.bin", dtype=np.uint32, mode="r")
+        AdamW_optimizer = AdamW(lm.parameters(), lr=args.max_learning_rate)
+        training_together(
+            model=lm,
+            train_dataset=training_dataset,
+            verify_dataset=verifying_dataset,
+            optimizer=AdamW_optimizer,
+            batch_size=args.batch_size,
+            context_length=args.context_length,
+            num_iterations=args.num_iterations,
+            device=args.device,
+            max_learning_rate=args.max_learning_rate,
+            min_learning_rate=args.min_learning_rate,
+            warmup_iters=args.warmup_iters,
+            cosine_cycle_iters=args.cosine_cycle_iters,
+            eval_interval=args.eval_interval,
+            eval_iters=args.eval_iters,
+            save_path=args.save_path
+        )
 main()
     
