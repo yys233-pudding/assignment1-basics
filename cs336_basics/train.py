@@ -26,9 +26,11 @@ def main():
     argparser.add_argument("--num_heads", type=int, required=True, help="Number of attention heads.")
     argparser.add_argument("--d_ff", type=int, required=True, help="Dimension of the feed-forward network.")
     argparser.add_argument("--theta", type=float, required=True, help="Theta value for RoPE positional encoding.")
+    argparser.add_argument("--save_path", type=str, required=False, default="checkpoint.pt", help="Path to save the model checkpoint.")
     args = argparser.parse_args()
     lm= transformer_lm(args.vocab_size, args.context_length, args.d_model, args.num_layers, args.num_heads, args.d_ff, args.context_length, args.theta)
     lm.to(args.device)
+    lm.train()
     training_dataset= np.memmap("train.bin", dtype=np.uint32, mode="r")
     verifying_dataset= np.memmap("verify.bin", dtype=np.uint32, mode="r")
     AdamW_optimizer = AdamW(lm.parameters(), lr=args.max_learning_rate)
@@ -46,7 +48,8 @@ def main():
         warmup_iters=args.warmup_iters,
         cosine_cycle_iters=args.cosine_cycle_iters,
         eval_interval=args.eval_interval,
-        eval_iters=args.eval_iters
+        eval_iters=args.eval_iters,
+        save_path=args.save_path
     )
 main()
     

@@ -9,10 +9,9 @@ from cs336_basics.learning_rate_schedule import get_lr_cosine_schedule
 
 
 
-def training_together(model, train_dataset,verify_dataset, optimizer, batch_size, context_length, num_iterations, device, max_learning_rate, min_learning_rate, warmup_iters, cosine_cycle_iters,eval_interval,eval_iters):
-    filename = "checkpoint.pt"
+def training_together(model, train_dataset,verify_dataset, optimizer, batch_size, context_length, num_iterations, device, max_learning_rate, min_learning_rate, warmup_iters, cosine_cycle_iters,eval_interval,eval_iters,save_path="checkpoint.pt"):
     try:
-        iteration = load_checkpoint(filename, model, optimizer)
+        iteration = load_checkpoint(save_path, model, optimizer)
     except FileNotFoundError:
         iteration = 0
     for i in range(iteration, num_iterations):
@@ -28,7 +27,7 @@ def training_together(model, train_dataset,verify_dataset, optimizer, batch_size
             param_group['lr'] = learning_rate_schedule
         optimizer.step()
         if (i + 1) % 100 == 0:
-            save_checkpoint(model, optimizer, i+1, f"checkpoint.pt")
+            save_checkpoint(model, optimizer, i+1, f"{save_path}")
         if (i + 1) % 10 == 0:
             print(f"Iteration {i + 1}/{num_iterations}, Loss: {loss.item():.4f}, Learning Rate: {learning_rate_schedule:.6f},gradient clipping: {grad:.4f}")
         with torch.no_grad():
@@ -44,4 +43,4 @@ def training_together(model, train_dataset,verify_dataset, optimizer, batch_size
                 avg_eval_loss = total_eval_loss / eval_iters
                 print(f"Evaluation Loss after {i + 1} iterations: {avg_eval_loss:.4f}")
                 model.train()
-    save_checkpoint(model, optimizer, num_iterations, f"checkpoint.pt")
+    save_checkpoint(model, optimizer, num_iterations, save_path)
